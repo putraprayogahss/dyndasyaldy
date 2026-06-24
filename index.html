@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday My Love</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      background: rgb(236, 28, 255);
+      font-family: "Courier New", monospace;
+      color: #ffffff;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(circle at center, rgba(255, 0, 150, 0.25), transparent 45%),
+        linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.85));
+      pointer-events: none;
+    }
+
+    .center {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .card {
+      max-width: 720px;
+      padding: 40px 28px;
+      border: 2px solid rgba(255, 122, 217, 0.75);
+      border-radius: 28px;
+      background: rgba(0, 0, 0, 0.48);
+      box-shadow:
+        0 0 25px rgba(255, 0, 150, 0.8),
+        inset 0 0 20px rgba(255, 0, 150, 0.25);
+      backdrop-filter: blur(8px);
+      animation: pulse 2.4s infinite;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 8vw, 5.5rem);
+      color: #fff;
+      text-shadow:
+        0 0 10px #ff7ad9,
+        0 0 25px #ff1493,
+        0 0 45px #ff1493;
+      margin-bottom: 18px;
+      line-height: 1.05;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 5vw, 3rem);
+      color: #ff9de2;
+      margin-bottom: 22px;
+      text-shadow: 0 0 15px #ff1493;
+    }
+
+    .message {
+      font-size: clamp(1rem, 3vw, 1.45rem);
+      color: #ffe6f7;
+      line-height: 1.65;
+      min-height: 120px;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    .signature {
+      margin-top: 26px;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      color: #ffb8ea;
+    }
+
+    .start {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: black;
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .start h3 {
+      font-size: clamp(1.8rem, 7vw, 4rem);
+      color: white;
+      text-shadow: 0 0 20px #ff1493;
+    }
+
+    .start button {
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #ff1493, #ff66cc);
+      box-shadow: 0 0 25px #ff1493;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .heart {
+      position: fixed;
+      z-index: 4;
+      color: #ff7ad9;
+      font-size: 24px;
+      pointer-events: none;
+      animation: floatUp 4s linear forwards;
+      text-shadow: 0 0 12px #ff1493;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-120vh) scale(1.8) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.025);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="overlay"></div>
+
+  <div class="center">
+    <div class="card">
+      <h1>HAPPY<br>BIRTHDAY</h1>
+      <h2 id="name">MY LOVE</h2>
+      <div class="message" id="typeText"></div>
+      <div class="signature">— From someone who loves you endlessly ♡</div>
+    </div>
+  </div>
+
+  <div class="start" id="startScreen">
+    <h3>For You, My Love ♡</h3>
+    <button id="startBtn">OPEN SURPRISE</button>
+  </div>
+
+  <audio id="music" src="song.mp3" loop></audio>
+
+  <script>
+    // =========================
+    // EDIT THIS PART
+    // =========================
+    const girlfriendName = "MY BEAUTIFUL GIRL DYNDA SYALDY ANGGRAINI";
+    const finalMessage = [
+      "Today is your special day...",
+      "So I made this little universe just for you.",
+      "Every falling letter carries one thing:",
+      "my love, my prayers, and my happiest wishes for you.",
+      "Happy birthday, my favorite person.",
+      "I love you more than words can say. ♡"
+    ];
+
+    // =========================
+    // MATRIX CANVAS
+    // =========================
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    const phrases = [
+      "HAPPY BIRTHDAY",
+      "I LOVE YOU",
+      "MY LOVE",
+      "FOREVER",
+      "♡",
+      "♥",
+      "YOU ARE SPECIAL",
+      "BE HAPPY",
+      "STAY BEAUTIFUL",
+      "BIRTHDAY GIRL"
+    ];
+
+    const letters = phrases.join("     ").split("");
+    const fontSize = 18;
+    let columns = Math.floor(width / fontSize);
+    let drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.font = fontSize + "px Courier New";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+
+        const glow = Math.random();
+
+        if (glow > 0.985) {
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "#ff9de2";
+          ctx.shadowBlur = 18;
+        } else if (text === "♡" || text === "♥") {
+          ctx.fillStyle = "#ff5ecf";
+          ctx.shadowColor = "#ff1493";
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.fillStyle = "#ff7ad9";
+          ctx.shadowColor = "#ff1493";
+          ctx.shadowBlur = 6;
+        }
+
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > height && Math.random() > 0.965) {
+          drops[i] = 0;
+        }
+
+        drops[i]++;
+      }
+
+      ctx.shadowBlur = 0;
+    }
+
+    setInterval(drawMatrix, 45);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      columns = Math.floor(width / fontSize);
+      drops = Array(columns).fill(1);
+    });
+
+    // =========================
+    // TYPEWRITER MESSAGE
+    // =========================
+    const nameElement = document.getElementById("name");
+    const typeText = document.getElementById("typeText");
+
+    nameElement.textContent = girlfriendName;
+
+    const fullText = finalMessage.join("\n");
+    let index = 0;
+
+    function typeWriter() {
+      if (index < fullText.length) {
+        const char = fullText.charAt(index);
+        typeText.innerHTML += char === "\n" ? "<br>" : char;
+        index++;
+        setTimeout(typeWriter, 55);
+      }
+    }
+
+    // =========================
+    // HEARTS
+    // =========================
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = Math.random() > 0.5 ? "♡" : "♥";
+
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.top = "105vh";
+      heart.style.fontSize = Math.random() * 24 + 18 + "px";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 4000);
+    }
+
+    setInterval(createHeart, 260);
+
+    // =========================
+    // START BUTTON
+    // =========================
+    const startScreen = document.getElementById("startScreen");
+    const startBtn = document.getElementById("startBtn");
+    const music = document.getElementById("music");
+
+    startBtn.addEventListener("click", async () => {
+      startScreen.classList.add("hidden");
+
+      try {
+        music.volume = 0.65;
+        await music.play();
+      } catch (e) {
+        console.log("Music not played. Add song.mp3 or allow audio.");
+      }
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      setTimeout(typeWriter, 600);
+    });
+  </script>
+</body>
+</html>
